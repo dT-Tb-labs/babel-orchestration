@@ -542,6 +542,8 @@ Within one task, autonomously adjust channel composition with **no human gate**.
 
 **Firing condition**: **L and multi-round** (≥3 rounds expected) only. S/M finish before learning ramps up, so keep the fixed crew composition (the bandit becomes noise).
 
+**Fold on measured reward, not on suspicion.** At **L, multi-round** only — the scoreboard exists nowhere else (scale-sized shapes, Phase 0) and one round of data is noise — the lead compares the split reward (`Σ 1/reporters` over confirmed records, per token, where `reporters` = `by.length`; §A9) across full-width channels after each round (`channel_scoreboard`, §A9). **Measured caveat: the externals now report their spend (each shim writes one `BABEL_USAGE` line to stderr; capture stderr per dispatch), but the two providers total different quantities, so the comparison runs within a provider and against that channel's own earlier rounds — never across the crew** (§A9). Cross-channel folding still governs the (a) track only; the externals are governed by the drop rules, which need no cost term. A channel an order of magnitude below the best is folded to its cheapest useful form for the next round — for an in-Claude track that means one dimension group, or moving it to the completeness-critic slot — before the §A9 drop rule would ever fire. Report the actual per-round spend against the estimate given at the crew proposal; an order-of-magnitude overshoot is itself a finding.
+
 **Sole signal — grounded outcomes**: use only the `grounded` records in `state.json.channel_scoreboard` (protocol.md §5), each carrying the check that produced it, and derive `confirmed`/`refuted` from them. Never use subjective lead/LLM evaluation (`protocol.md` §7 invariant), and never read a record with no `check` — a label with no evidence behind it is a lead's opinion wearing a grounding label, and this rule is the only consumer that would spend crew composition on it.
 
 **Reward = `Σ(1/reporters over confirmed records) / tokens`** (`reporters` = `by.length`, protocol.md §5), not `confirmed/token`. Every channel that reported a finding keeps the full `confirmed` label (protocol.md §7b — labels describe findings, not races), but a defect three channels all reported pays each of them 1/3, while one only that channel saw pays 1. Under the unsplit form the cheapest way to lead the reward was to report whatever is most likely to be reported by everyone, which selects for high-base-rate obvious findings and against exactly the independent coverage a multi-channel crew is bought for. The split is order-independent, so it reintroduces no latency race. **Measured bound on what this buys**: on a 2-round run where both externals reviewed the same payload, *every* confirmed finding had `reporters: 2`, so the split rescaled both channels identically and reordered nothing. Duplicate credit only discriminates when coverage genuinely diverges — which is an argument for giving channels different scopes or dimensions, not against the split, whose purpose is to stop a channel from *farming* the overlap. `confirmed`/`refuted` **counts** still drive the drop rules below unchanged: a channel that only ever confirms duplicates is earning less reward, but it is not producing false positives, and dropping it is not what this measures.
@@ -765,7 +767,7 @@ nothing implements — this repo's endemic defect, and stating the record point
 without the artifact reproduces it exactly.
 
 **P6 at the crew-proposal gate has no directory to write to**: that gate runs
-before `.babel/<task>/` is initialized (SKILL.md Phase 0 item 3). Hold the record
+before `.babel/<task>/` is initialized (SKILL.md Phase 0 items 3-4). Hold the record
 and flush it as part of the initialization step that follows approval. A
 correction at the residual-risk gate is recorded normally and is simply never
 read by this task — a later task's pass reads it. That ordering is why the pass
@@ -900,3 +902,29 @@ which is the confusion the label rule above exists to prevent.
 - Repo-scoped records cannot reach rung 4 on their own.
 
 Verify the mechanical half with `sh skills/babel/tests/rule-attribution-check.sh`.
+
+---
+
+## A11. Minimal mode and missing superpowers
+
+Open this when SOL **and** agy are both unavailable, or the superpowers skill set is not installed — before the crew proposal if known then, otherwise the moment neither external is usable mid-run, whichever `protocol.md` §10 rows got there. One external missing is not this section: that is a §10 row.
+
+### Single-channel minimal mode (Claude only)
+
+**babel runs first-class without SOL or agy.** Independence becomes "distinct viewpoints within one Claude + adversarial verification"; explicitly report "reduced independence (no external models)" and retain design debate / acceptance gate / build-debug.
+
+Degradation by scale:
+- **S**: Lead-only design + implementation. Acceptance = one adversarially-prompted Claude reviewer (single Agent, all four dimensions — not the (a) Workflow; see patterns.md). This is S's normal shape, not a substitution: S never dispatches SOL for acceptance.
+- **M**: Design debate = the lead's proposal + distinct in-Claude viewpoints (risk-first / user-first) generated by Sonnet via Workflow `parallel()` and integrated, substituting for the two external proposals. Acceptance = one round of Sonnet review split by the same changed-line brackets the acceptance-gate uses (1/2/3 agents; the four dimensions are always all covered), merged by the lead — no Opus adjudication stage, matching the M procedure in patterns.md (Opus verification is what makes L expensive; M buys breadth instead).
+- **L**: Full acceptance-gate on in-Claude viewpoints only. Three acceptance tracks = (1) per-dimension Sonnet across correctness/security/edge/spec, (2) Opus adversarial verification, (3) completeness critic. Round loop and convergence check run as usual.
+
+Key point: **acceptance-gate's (a) Claude adversarial Workflow needs no external channel** (patterns.md §acceptance-gate (a)) — it is an isolated internal reviewer track, not independent evidence in the cross-model sense, which is exactly why the reduced-independence disclosure above still applies. The minimal setup makes (a) the mainstay of acceptance and drops (b) agy and (c) SOL. All discipline — same-round blind, fingerprint dedup, change-impact routing, etc. — stays in effect at the scales where each already applies (change-impact routing still never fires at S, which has no re-review at all: protocol.md §9), as does the "judge verdict is also data" principle (in-Claude verification results, like external results, can be rejected by grounding).
+
+### Degradation without superpowers
+
+When superpowers is not installed, babel replaces each phase with the bare equivalent procedure; the phase skeleton and multi-model injection are unchanged:
+- brainstorming → the lead conducts requirements Q&A with the user (prioritizing questions that would change the design).
+- writing-plans → the lead writes the plan document (goal / criteria / phases / risks) at `.babel/<task>/spec.md`.
+- executing-plans / subagent-driven-development → run build-debug (patterns.md) by calling the Agent/Workflow tools directly, without superpowers' subagent conventions.
+
+The multi-model crew injection points are preserved in all cases. superpowers eases phase progression but is not a precondition for babel's multi-model value.

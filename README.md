@@ -31,7 +31,7 @@ its re-approval triggers.
 If you already have a ChatGPT or Google subscription, two extra channels
 turn the single-family review into a cross-family one. Both are optional
 force multipliers, never requirements — babel drops a missing channel and
-tells you (degradation table in `skills/babel/SKILL.md`).
+tells you (degradation table in `skills/babel/references/protocol.md` §10).
 
 | Skill | Role | Backend |
 |---|---|---|
@@ -177,7 +177,7 @@ Then invoke from Claude Code:
   executing-plans, subagent-driven-development) and the `Workflow` tool are
   recommended, not required — without superpowers the lead authors `spec.md` and
   calls Agents directly, and without Workflow the dimension split runs as parallel
-  Agents (SKILL.md "Degradation without superpowers", patterns.md acceptance-gate).
+  Agents (advanced.md §A11 "Degradation without superpowers", patterns.md acceptance-gate).
 
 **cdx-sol** (optional channel):
 - Node.js

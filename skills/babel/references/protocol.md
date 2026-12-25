@@ -17,7 +17,7 @@ For files the receiver can read, pass "path + line range" — do not paste conte
 |---|---|---|
 | SOL (GPT-6) | reads itself via `--cwd` | path only |
 | Claude subagent | Read/Grep | path only |
-| agy (Gemini 3) | no fs reads in practice — see below | exceptionally inline. **diff hunks only**, full-text paste prohibited |
+| agy (Gemini) | no fs reads in practice — see below | exceptionally inline. **diff hunks only**, full-text paste prohibited |
 
 agy's "diff hunks only" restriction applies to the wire format of file content. Packet metadata (unresolved finding lines, rejected fingerprints, rejection reasons, instruction text) may always be inline. Assign agy only the changed hunks plus minimal surrounding context the lead selects. Never assign a whole-unchanged-file review to agy — send those to SOL/Claude.
 
@@ -237,7 +237,7 @@ SKILL.md points here. A failure = a channel failure; drop the relevant track and
 | agy payload exceeds size cap (large diff / inline constraint) | send hunks split, or drop agy for that round and degrade to 2 tracks, explicit (a large diff raises the lead's summarization cost; an untested region) |
 | SOL dead (launch failure / auth expired / empty output) | S: nothing to substitute — S acceptance never dispatches SOL (SKILL.md Phase 0) / M/L: drop the SOL track and degrade + explicit |
 | `SOL_STILL_RUNNING` | recover on a later turn with `--attach <jobId>` (see cdx-sol SKILL.md). **At most 2 attach attempts**; still running after the second → treat as "SOL dead" above and degrade. Without the bound this row is the one degradation path that never terminates |
-| both externals dead | substitute with 3 distinct in-Claude perspectives (Fable/Opus/Sonnet) — and note that §A9's measured prior does not apply here: with (a) as the only track it runs at full bracket width, not folded (advanced.md §A9, degraded-mode exemption). Make "reduced independence" explicit |
+| both externals dead | substitute with in-Claude perspectives, shaped per scale by `advanced.md` §A11 — and note that §A9's measured prior does not apply here: with (a) as the only track it runs at full bracket width, not folded (advanced.md §A9, degraded-mode exemption). Make "reduced independence" explicit |
 | external output non-conforming to schema (prose / error text / empty) | re-show the format line and re-request once → on repeated failure continue that round without the relevant track, recover next round (§7 schema verification gate) |
 | **receipt missing / token wrong / `paths` empty** (includes a bare `NONE`) | re-show the receipt format line and the location of the token, re-request once → on repeated failure the track is degraded for that round: no findings ingested, no clean result, entry written with `receipt` set and `grounded:[]` (§7 receipt ingestion gate). Never read as convergence |
 | **channel silent while others confirm** (zero C/H emitted — `emitted` itself counts every severity, advanced.md §A9 — on a round another channel earned a grounded `confirmed` over the same scope, twice) | drop it for the task under A9's silence rule — a channel that returns nothing forever accumulates neither `confirmed` nor `refuted`, so the false-positive drop rule alone never reaches it (`advanced.md` §A9) |
